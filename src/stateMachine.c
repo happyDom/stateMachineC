@@ -285,7 +285,12 @@ void fsm_actionSignUp(smPtr_t pSm, uint8_t stateID, smActionFunc_t pEnter, smAct
 /*
 运行指定的状态机
 */
-void fsm_run(smPtr_t pSm) {
+/* reentrant 是本框架的关键属性，不是优化：
+ *   p / st / stNew 必须在 pEnterAction / pDoAction / pEventForGoing / actionAfterDo（全是
+ *   函数指针调用）返回之后继续有效，而链接器看不见这些边。标 reentrant 让它们进模拟栈
+ *   （每调用一帧），既躲开 overlay 的覆盖，又允许“回调里再跑一个状态机”的嵌套用法。
+ *   三个局部变量一律不许加 static —— static 会把变量钉回固定地址，重入立刻失效。 */
+void fsm_run(smPtr_t pSm) reentrant {
     smEventPtr_t p = 0;
     smUnitPtr_t st = 0;
     smUnitPtr_t stNew = 0;

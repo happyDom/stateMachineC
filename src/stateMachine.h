@@ -94,6 +94,14 @@ stateMachine_t myFSM;
  *   回调）时，优先整体关闭；RAM 真紧张才逐函数声明，那样必须维护一份
  *   “谁通过指针调用谁”的清单，漏一条照样会踩。
  *
+ * 【本库已处理的部分】fsm_run 已标 reentrant，它的参数与局部变量走模拟栈
+ *   （每调用一帧，见 map 里的 ?STACK 段），因此：
+ *     - 上面说的 overlay 覆盖对 fsm_run 不再成立（它不再拥有 ?ED? 段）；
+ *     - 支持嵌套：在某个状态的回调里再跑另一个状态机是安全的。
+ *   注意 reentrant 只解决“同一函数嵌套/重入”；不同函数之间互相覆盖仍要靠
+ *   工程级 NOOVERLAY。另外切勿给 fsm_run 的局部变量加 static —— static 会把
+ *   变量钉回固定地址，重入立刻失效，症状比 overlay 更难查。
+ *
  * 易忽略：
  *   - 分配结果与优化等级、模块链接顺序相关，改几行代码症状就会变形，
  *     别用“改代码试探”来定位，直接看 map 最快；
@@ -351,5 +359,9 @@ void fsm_actionSignUp(smPtr_t pSm, uint8_t stateID, smActionFunc_t pEnter, smAct
 // 复位状态机：将状态机的运行状态复位到默认状态
 void fsm_reset(smPtr_t pSm);
 // 运行一次指定的状态机
-void fsm_run(smPtr_t pSm);
+// reentrant：fsm_run 的局部变量与参数走模拟栈（每调用一帧），因此
+//   1) 不受 Data Overlay 影响（回调是函数指针，链接器看不见这条边）；
+//   2) 可以嵌套调用（在某个状态的回调里再跑另一个状态机）。
+// 注意：不要给 fsm_run 里的局部变量加 static —— static 会把它钉回固定地址，重入立刻失效。
+void fsm_run(smPtr_t pSm) reentrant;
 #endif
