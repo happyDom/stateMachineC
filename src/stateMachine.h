@@ -156,7 +156,9 @@ typedef enum {
     go = 1,
 } smEventResult_t;
 
-#if defined(SM_BUFFER_FULL)
+/* 数据 buffer 的实体类型按档位只定义一份；状态机层(smBuffer_t)与状态层(stBuffer_t)
+ * 各按自己的 SM_BUFFER_* / ST_BUFFER_* 选档取别名，两层可以选不同档位。 */
+#if defined(SM_BUFFER_FULL) || defined(ST_BUFFER_FULL)
 typedef struct {
     bool b;
     int8_t i8;
@@ -168,75 +170,10 @@ typedef struct {
     float f32;
 
     void* ptr;
-} smBuffer_t;
-#elif defined(SM_BUFFER_PART)
-typedef struct {
-    union {
-        bool b;
-        int8_t i8;
-        uint8_t u8;
-    } d8;
-    union {
-        bool b;
-        int8_t i8;
-        uint8_t u8;
-        int16_t i16;
-        uint16_t u16;
-
-        bool bAry[2];
-        int8_t i8Ary[2];
-        uint8_t u8Ary[2];
-    } d16;
-
-    union {
-        bool b;
-        int8_t i8;
-        uint8_t u8;
-        int16_t i16;
-        uint16_t u16;
-        int32_t i32;
-        uint32_t u32;
-        float f32;
-
-        bool bAry[4];
-        int8_t i8Ary[4];
-        uint8_t u8Ary[4];
-        int16_t i16Ary[2];
-        uint16_t u16Ary[2];
-    } d32;
-
-    void* ptr;
-} smBuffer_t;
-#elif defined(SM_BUFFER_TINY)
-typedef struct {
-    union {
-        bool b;
-        int8_t i8;
-        uint8_t u8;
-        int16_t i16;
-        uint16_t u16;
-
-        bool bAry[2];
-        int8_t i8Ary[2];
-        uint8_t u8Ary[2];
-    } d16;
-} smBuffer_t;
+} smBufferFull_t;
 #endif
 
-#if defined(ST_BUFFER_FULL)
-typedef struct {
-    bool b;
-    int8_t i8;
-    uint8_t u8;
-    int16_t i16;
-    uint16_t u16;
-    int32_t i32;
-    uint32_t u32;
-    float f32;
-
-    void* ptr;
-} stBuffer_t;
-#elif defined(ST_BUFFER_PART)
+#if defined(SM_BUFFER_PART) || defined(ST_BUFFER_PART)
 typedef struct {
     union {
         bool b;
@@ -273,8 +210,10 @@ typedef struct {
     } d32;
 
     void* ptr;
-} stBuffer_t;
-#elif defined(ST_BUFFER_TINY)
+} smBufferPart_t;
+#endif
+
+#if defined(SM_BUFFER_TINY) || defined(ST_BUFFER_TINY)
 typedef struct {
     union {
         bool b;
@@ -287,7 +226,25 @@ typedef struct {
         int8_t i8Ary[2];
         uint8_t u8Ary[2];
     } d16;
-} stBuffer_t;
+} smBufferTiny_t;
+#endif
+
+/* 状态机层的数据 buffer：按 SM_BUFFER_* 选档 */
+#if defined(SM_BUFFER_FULL)
+typedef smBufferFull_t smBuffer_t;
+#elif defined(SM_BUFFER_PART)
+typedef smBufferPart_t smBuffer_t;
+#elif defined(SM_BUFFER_TINY)
+typedef smBufferTiny_t smBuffer_t;
+#endif
+
+/* 状态层的数据 buffer：按 ST_BUFFER_* 选档，与状态机层共用上面的实体类型 */
+#if defined(ST_BUFFER_FULL)
+typedef smBufferFull_t stBuffer_t;
+#elif defined(ST_BUFFER_PART)
+typedef smBufferPart_t stBuffer_t;
+#elif defined(ST_BUFFER_TINY)
+typedef smBufferTiny_t stBuffer_t;
 #endif
 
 struct stateMachine_event_s;

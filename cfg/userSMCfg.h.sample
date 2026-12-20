@@ -33,8 +33,10 @@
 // #define SM_BUFFER_PART
 // #define SM_BUFFER_TINY
 
-/* 状态层的数据 buffer：同上，三选一，都不定义 = 状态单元不带宽 buffer
- * 每个状态单元各有一份，所以 RAM 占用 = 状态数 × sizeof(stBuffer_t)。 */
+/* 状态层的数据 buffer：同样三选一，都不定义 = 状态单元不带 buffer。
+ * 每个状态单元各有一份，所以 RAM 占用 = 状态数 × sizeof(stBuffer_t)。
+ * 两层共用同一套 buffer 结构体，smBuffer_t / stBuffer_t 只是各按所选档位取的别名，
+ * 因此 SM_BUFFER_* 与 ST_BUFFER_* 可以分别选不同档位。 */
 // #define ST_BUFFER_FULL
 // #define ST_BUFFER_PART
 // #define ST_BUFFER_TINY
